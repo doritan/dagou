@@ -1,0 +1,213 @@
+# Dagou Audio Interaction Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build the first Cloudflare Pages-ready version of the 大狗 audio interaction website.
+
+**Architecture:** A Vite + TypeScript static app with a small explicit state machine. Audio playback, visual effects, and pointer input are separated into focused modules and coordinated from `main.ts`.
+
+**Tech Stack:** Vite, TypeScript, Vitest, native DOM APIs, HTMLAudioElement playbackRate, CSS animations/transforms.
+
+---
+
+### Task 1: Project Scaffold And Assets
+
+**Files:**
+- Create: `package.json`
+- Create: `tsconfig.json`
+- Create: `index.html`
+- Create: `src/styles.css`
+- Create: `src/main.ts`
+- Create: `src/state.ts`
+- Create: `src/state.test.ts`
+- Create: `src/audio.ts`
+- Create: `src/visual.ts`
+- Create: `public/assets/大狗.jpg`
+- Create: `public/assets/叫.jpg`
+- Create: `public/assets/大狗.m4a`
+- Create: `public/assets/叫.m4a`
+- Create: `public/assets/狗叫.m4a`
+- Modify: `.gitignore`
+
+- [ ] **Step 1: Create package and TypeScript config**
+
+Create `package.json` with `dev`, `build`, `preview`, and `test` scripts using Vite, TypeScript, and Vitest. Create `tsconfig.json` for strict browser TypeScript.
+
+- [ ] **Step 2: Copy required assets**
+
+Copy assets from `D:\大狗叫` into `public/assets/`, preserving Chinese filenames:
+
+```text
+大狗.jpg
+叫.jpg
+大狗.m4a
+叫.m4a
+狗叫.m4a
+```
+
+- [ ] **Step 3: Add HTML shell**
+
+Create a minimal `index.html` with a root app container and module script for `src/main.ts`.
+
+### Task 2: State And Timing Logic
+
+**Files:**
+- Create: `src/state.test.ts`
+- Create: `src/state.ts`
+
+- [ ] **Step 1: Write failing tests for state math**
+
+Tests cover:
+
+```ts
+createInitialState().gameState === "idle"
+stepToDogValue(0) === 0
+stepToDogValue(30) === 200
+stepToDogValue(99) === 200
+pitchRatioForStep(0) < 1
+pitchRatioForStep(NORMAL_PITCH_STEP) === 1
+pitchRatioForStep(30) > 1
+intervalForDogValue(0, 500) === 500
+intervalForDogValue(200, 500) === 20
+DOG_BARK_IMAGE_TIMINGS has three positive ordered windows
+```
+
+- [ ] **Step 2: Run tests and verify RED**
+
+Run:
+
+```bash
+pnpm test -- --run src/state.test.ts
+```
+
+Expected: tests fail because `src/state.ts` is missing or exports are not implemented.
+
+- [ ] **Step 3: Implement state module**
+
+Implement `GameState`, constants, `createInitialState`, `stepToDogValue`, `pitchRatioForStep`, `intervalForDogValue`, `advancePitchStep`, and `DOG_BARK_IMAGE_TIMINGS`.
+
+- [ ] **Step 4: Run tests and verify GREEN**
+
+Run:
+
+```bash
+pnpm test -- --run src/state.test.ts
+```
+
+Expected: all state tests pass.
+
+### Task 3: Audio Module
+
+**Files:**
+- Create: `src/audio.ts`
+
+- [ ] **Step 1: Implement audio helpers**
+
+Implement:
+
+```ts
+createManagedAudio(src: string): HTMLAudioElement
+playOnce(src: string, playbackRate: number): Promise<HTMLAudioElement>
+stopAudio(audio?: HTMLAudioElement | null): void
+```
+
+Each play call creates one element, sets `preload`, `playbackRate`, `preservesPitch = false` where supported, and resolves when playback ends.
+
+- [ ] **Step 2: Ensure cleanup is explicit**
+
+Expose `stopAudio` so state transitions can pause, reset `currentTime`, and detach `src`.
+
+### Task 4: Visual Module
+
+**Files:**
+- Create: `src/visual.ts`
+- Modify: `src/styles.css`
+
+- [ ] **Step 1: Implement visual controller**
+
+Implement `createVisualController(elements)` with methods:
+
+```ts
+showIdle()
+showHolding(state)
+showReleaseImage()
+animateReleaseZoom(audio)
+showDogBarkImage(isOpen)
+clearEffects()
+setStatusText(text)
+```
+
+- [ ] **Step 2: Implement CSS effects**
+
+Add CSS variables for red intensity, shake offsets, release scale, and smoke visibility. Keep effects transform-based so they do not change layout.
+
+### Task 5: Main Interaction Flow
+
+**Files:**
+- Modify: `src/main.ts`
+- Modify: `src/styles.css`
+
+- [ ] **Step 1: Wire DOM and pointer events**
+
+Bind `pointerdown` to the main interaction surface only. Exclude debug controls by not attaching handlers to the debug panel and by stopping pointer propagation there.
+
+- [ ] **Step 2: Implement holding loop**
+
+On `idle → holding`, play `大狗.m4a` twice per group, then advance pitch and dog value. Use the decreasing interval between groups. Stop scheduling immediately when state leaves `holding`.
+
+- [ ] **Step 3: Implement release flow**
+
+On pointer release, enter `released`, stop pending timeouts/audio, play `叫.m4a` at release pitch, switch to `叫.jpg`, zoom with `requestAnimationFrame`, then enter `waitingDogBark`.
+
+- [ ] **Step 4: Implement dog bark flow**
+
+After 1000ms, play `狗叫.m4a` at original speed and use `DOG_BARK_IMAGE_TIMINGS` to switch images. Reset to `idle` after playback ends.
+
+### Task 6: Verification
+
+**Files:**
+- Read: `package.json`
+- Read: `dist/` generated by build
+
+- [ ] **Step 1: Install dependencies**
+
+Run:
+
+```bash
+pnpm install
+```
+
+- [ ] **Step 2: Run tests**
+
+Run:
+
+```bash
+pnpm test -- --run
+```
+
+Expected: all tests pass.
+
+- [ ] **Step 3: Run build**
+
+Run:
+
+```bash
+pnpm build
+```
+
+Expected: Vite build succeeds and writes `dist`.
+
+- [ ] **Step 4: Preview locally**
+
+Run:
+
+```bash
+pnpm dev -- --host 127.0.0.1
+```
+
+Open local URL and verify:
+
+- Initial page shows `大狗.jpg`.
+- Debug inputs are visible.
+- Debug input clicks do not start holding.
+- Main surface can receive pointer interaction.
