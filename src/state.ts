@@ -25,7 +25,7 @@ export const INITIAL_SHAKE_AMPLITUDE = 5;
 export const MIN_GROUP_INTERVAL_MS = 0;
 export const SEMITONES_PER_STEP = 0.869;
 export const PITCH_STEP_INCREMENT = 2;
-export const DOG_GROUP_CLIP_COUNT = 2;
+export const DOG_GROUP_CLIP_COUNT = 1;
 export const DOG_CLIP_SPEED_MULTIPLIER = 1.5;
 
 export const DOG_BARK_IMAGE_TIMINGS: BarkImageTiming[] = [

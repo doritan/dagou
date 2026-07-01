@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   DOG_BARK_IMAGE_TIMINGS,
+  DOG_GROUP_CLIP_COUNT,
   DOG_CLIP_SPEED_MULTIPLIER,
   INITIAL_INTERVAL_MS,
   INITIAL_SHAKE_AMPLITUDE,
@@ -83,6 +84,7 @@ describe("state math", () => {
 
   test("keeps the offline dog clip speed multiplier in state math", () => {
     expect(DOG_CLIP_SPEED_MULTIPLIER).toBe(1.5);
+    expect(DOG_GROUP_CLIP_COUNT).toBe(1);
   });
 
   test("defines three ordered dog bark image timing windows", () => {
