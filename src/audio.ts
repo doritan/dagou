@@ -1,11 +1,37 @@
 import barkAudioUrl from "../狗叫.m4a?url";
 import dogImageUrl from "../大狗.jpg?url";
-import dogAudioUrl from "../大狗.m4a?url";
 import yellImageUrl from "../叫.jpg?url";
 import yellAudioUrl from "../叫.m4a?url";
+import { clamp, MAX_STEP } from "./state";
+
+const dogClipModules = import.meta.glob<string>("./generated-dog-clips/dog-step-*.m4a", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+export const DOG_CLIP_PLAYBACK_RATE = 1;
+export const DOG_CLIP_URLS = Object.entries(dogClipModules)
+  .sort(([left], [right]) => left.localeCompare(right))
+  .map(([, url]) => url);
+
+function requireDogClipUrl(index: number): string {
+  const url = DOG_CLIP_URLS[index];
+
+  if (!url) {
+    throw new Error(`Missing preprocessed dog clip for step ${index}`);
+  }
+
+  return url;
+}
+
+export function dogClipUrlForStep(step: number): string {
+  const index = clamp(Math.round(step), 0, MAX_STEP);
+  return requireDogClipUrl(index);
+}
 
 export const ASSET_PATHS = {
-  dog: dogAudioUrl,
+  dog: requireDogClipUrl(0),
   yell: yellAudioUrl,
   bark: barkAudioUrl,
   dogImage: dogImageUrl,

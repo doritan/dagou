@@ -1,5 +1,11 @@
 import "./styles.css";
-import { ASSET_PATHS, type AudioPlayback, startPlayback } from "./audio";
+import {
+  ASSET_PATHS,
+  DOG_CLIP_PLAYBACK_RATE,
+  type AudioPlayback,
+  dogClipUrlForStep,
+  startPlayback,
+} from "./audio";
 import {
   DOG_BARK_IMAGE_TIMINGS,
   DOG_GROUP_CLIP_COUNT,
@@ -7,7 +13,6 @@ import {
   advancePitchStep,
   beginHoldingState,
   createInitialState,
-  dogClipPlaybackRateForStep,
   intervalForDogValue,
   resetState,
   syncPitchState,
@@ -83,7 +88,7 @@ async function runHoldingLoop(token: number): Promise<void> {
       if (token !== loopToken || state.gameState !== "holding") {
         return;
       }
-      await playTrackedClip(ASSET_PATHS.dog, dogClipPlaybackRateForStep(state.currentStep));
+      await playTrackedClip(dogClipUrlForStep(state.currentStep), DOG_CLIP_PLAYBACK_RATE);
     }
 
     if (token !== loopToken || state.gameState !== "holding") {

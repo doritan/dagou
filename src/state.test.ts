@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   DOG_BARK_IMAGE_TIMINGS,
-  DOG_CLIP_PITCH_COMPENSATION,
   DOG_CLIP_SPEED_MULTIPLIER,
   INITIAL_INTERVAL_MS,
   INITIAL_SHAKE_AMPLITUDE,
@@ -12,7 +11,6 @@ import {
   advancePitchStep,
   beginHoldingState,
   createInitialState,
-  dogClipPlaybackRateForStep,
   intervalForDogValue,
   pitchRatioForStep,
   stepToDogValue,
@@ -83,17 +81,8 @@ describe("state math", () => {
     expect(intervalForDogValue(200, 0)).toBe(0);
   });
 
-  test("compensates the 1.5x dog clip speed so pitch stays on the original curve", () => {
+  test("keeps the offline dog clip speed multiplier in state math", () => {
     expect(DOG_CLIP_SPEED_MULTIPLIER).toBe(1.5);
-    expect(DOG_CLIP_PITCH_COMPENSATION).toBeCloseTo(1 / 1.5, 5);
-    expect(dogClipPlaybackRateForStep(NORMAL_PITCH_STEP)).toBeCloseTo(
-      pitchRatioForStep(NORMAL_PITCH_STEP),
-      5,
-    );
-    expect(dogClipPlaybackRateForStep(MAX_STEP)).toBeCloseTo(
-      pitchRatioForStep(MAX_STEP),
-      5,
-    );
   });
 
   test("defines three ordered dog bark image timing windows", () => {
