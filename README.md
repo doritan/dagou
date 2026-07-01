@@ -40,3 +40,15 @@ The `assets` property in your configuration is missing the required `directory` 
 ```
 
 遇到这个错误时，清空 Cloudflare Pages 项目设置里的 Deploy command，然后重新部署。
+
+## Cloudflare Workers 部署设置
+
+如果你使用的是 Cloudflare 的 `Create a Worker` 页面，而不是 Pages 页面，则使用：
+
+```text
+Build command: pnpm run build
+Deploy command: npx wrangler deploy
+Path: /
+```
+
+仓库根目录已经包含 `wrangler.jsonc`，其中 `assets.directory` 指向 `./dist/`。Wrangler 会把 Vite 构建后的 `dist` 目录作为静态资源上传。
