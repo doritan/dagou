@@ -1,4 +1,4 @@
-export type GameState = "idle" | "holding" | "released" | "waitingDogBark" | "dogBarking";
+export type GameState = "ready" | "holding" | "released" | "waitingDogBark" | "dogBarking";
 
 export interface AppState {
   gameState: GameState;
@@ -20,10 +20,13 @@ export interface BarkImageTiming {
 
 export const MAX_STEP = 30;
 export const NORMAL_PITCH_STEP = 14;
-export const INITIAL_INTERVAL_MS = 500;
-export const INITIAL_SHAKE_AMPLITUDE = 2;
-export const MIN_GROUP_INTERVAL_MS = 20;
+export const INITIAL_INTERVAL_MS = 10;
+export const INITIAL_SHAKE_AMPLITUDE = 5;
+export const MIN_GROUP_INTERVAL_MS = 0;
 export const SEMITONES_PER_STEP = 0.869;
+export const PITCH_STEP_INCREMENT = 2;
+export const DOG_GROUP_CLIP_COUNT = 2;
+export const DOG_CLIP_SPEED_MULTIPLIER = 1.5;
 
 export const DOG_BARK_IMAGE_TIMINGS: BarkImageTiming[] = [
   { startMs: 260, endMs: 510 },
@@ -50,6 +53,10 @@ export function pitchRatioForStep(step: number): number {
   return 2 ** (semitoneOffset / 12);
 }
 
+export function dogClipPlaybackRateForStep(step: number): number {
+  return pitchRatioForStep(step) * DOG_CLIP_SPEED_MULTIPLIER;
+}
+
 export function intervalForDogValue(dogValue: number, initialIntervalMs: number): number {
   const safeInitial = Math.max(MIN_GROUP_INTERVAL_MS, initialIntervalMs);
   const progress = clamp(dogValue, 0, 200) / 200;
@@ -57,12 +64,12 @@ export function intervalForDogValue(dogValue: number, initialIntervalMs: number)
 }
 
 export function advancePitchStep(currentStep: number): number {
-  return clamp(Math.floor(currentStep) + 1, 0, MAX_STEP);
+  return clamp(Math.floor(currentStep) + PITCH_STEP_INCREMENT, 0, MAX_STEP);
 }
 
 export function createInitialState(): AppState {
   return {
-    gameState: "idle",
+    gameState: "ready",
     isHolding: false,
     currentStep: 0,
     maxStep: MAX_STEP,
@@ -81,6 +88,13 @@ export function syncPitchState(state: AppState): void {
   state.currentPitchRatio = pitchRatioForStep(state.currentStep);
 }
 
+export function beginHoldingState(state: AppState): void {
+  state.gameState = "holding";
+  state.isHolding = true;
+  state.currentStep = 0;
+  syncPitchState(state);
+}
+
 export function resetState(state: AppState): void {
   const initial = createInitialState();
   state.gameState = initial.gameState;
@@ -91,4 +105,6 @@ export function resetState(state: AppState): void {
   state.currentPitchRatio = initial.currentPitchRatio;
   state.releasePitchRatio = initial.releasePitchRatio;
   state.normalPitchStep = initial.normalPitchStep;
+  state.initialIntervalMs = initial.initialIntervalMs;
+  state.initialShakeAmplitude = initial.initialShakeAmplitude;
 }

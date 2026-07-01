@@ -1,4 +1,4 @@
-import type { AppState } from "./state";
+import { clamp, type AppState } from "./state";
 import { ASSET_PATHS } from "./audio";
 
 export interface VisualElements {
@@ -6,17 +6,26 @@ export interface VisualElements {
   dogImage: HTMLImageElement;
   smokeLayer: HTMLElement;
   dogValueLabel: HTMLElement;
-  gameStateLabel: HTMLElement;
 }
 
 export interface VisualController {
-  showIdle: (state: AppState) => void;
+  showReady: (state: AppState) => void;
   showHolding: (state: AppState, shakeX: number, shakeY: number) => void;
   showReleaseImage: () => void;
   animateReleaseZoom: (audio: HTMLAudioElement) => () => void;
   showDogBarkImage: (isOpen: boolean) => void;
   clearEffects: () => void;
   setStatusText: (state: AppState) => void;
+}
+
+export function smokeOpacityForDogValue(dogValue: number): number {
+  const progress = clamp((dogValue - 6) / 94, 0, 1);
+
+  if (progress === 0) {
+    return 0;
+  }
+
+  return clamp(0.36 + progress * 0.64, 0, 1);
 }
 
 export function createVisualController(elements: VisualElements): VisualController {
@@ -26,7 +35,6 @@ export function createVisualController(elements: VisualElements): VisualControll
 
   const setStatusText = (state: AppState): void => {
     elements.dogValueLabel.textContent = `大狗值：${Math.round(state.dogValue)}%`;
-    elements.gameStateLabel.textContent = state.gameState;
   };
 
   const clearEffects = (): void => {
@@ -37,22 +45,23 @@ export function createVisualController(elements: VisualElements): VisualControll
     setVar("--smoke-opacity", "0");
   };
 
-  const showIdle = (state: AppState): void => {
+  const showReady = (state: AppState): void => {
     elements.dogImage.src = ASSET_PATHS.dogImage;
     clearEffects();
     setStatusText(state);
   };
 
   const showHolding = (state: AppState, shakeX: number, shakeY: number): void => {
-    const redIntensity = state.dogValue / 200;
-    const smokeOpacity = state.currentStep > state.normalPitchStep ? "1" : "0";
+    const heatProgress = clamp(state.dogValue, 0, 200) / 200;
+    const redIntensity = heatProgress ** 0.72;
+    const smokeOpacity = smokeOpacityForDogValue(state.dogValue);
 
     elements.dogImage.src = ASSET_PATHS.dogImage;
     setVar("--dog-red", redIntensity.toFixed(3));
     setVar("--dog-scale", "1");
     setVar("--shake-x", `${shakeX.toFixed(2)}px`);
     setVar("--shake-y", `${shakeY.toFixed(2)}px`);
-    setVar("--smoke-opacity", smokeOpacity);
+    setVar("--smoke-opacity", smokeOpacity.toFixed(3));
     setStatusText(state);
   };
 
@@ -93,7 +102,7 @@ export function createVisualController(elements: VisualElements): VisualControll
   };
 
   return {
-    showIdle,
+    showReady,
     showHolding,
     showReleaseImage,
     animateReleaseZoom,

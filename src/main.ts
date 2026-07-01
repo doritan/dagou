@@ -2,26 +2,23 @@ import "./styles.css";
 import { ASSET_PATHS, type AudioPlayback, startPlayback } from "./audio";
 import {
   DOG_BARK_IMAGE_TIMINGS,
+  DOG_GROUP_CLIP_COUNT,
   type AppState,
   advancePitchStep,
+  beginHoldingState,
   createInitialState,
+  dogClipPlaybackRateForStep,
   intervalForDogValue,
-  pitchRatioForStep,
   resetState,
-  stepToDogValue,
   syncPitchState,
 } from "./state";
 import { createVisualController } from "./visual";
 
 const app = requireElement<HTMLElement>("app");
 const holdSurface = requireElement<HTMLElement>("hold-surface");
-const debugPanel = requireElement<HTMLElement>("debug-panel");
 const dogImage = requireElement<HTMLImageElement>("dog-image");
 const smokeLayer = requireElement<HTMLElement>("smoke-layer");
 const dogValueLabel = requireElement<HTMLElement>("dog-value");
-const gameStateLabel = requireElement<HTMLElement>("game-state");
-const intervalInput = requireElement<HTMLInputElement>("initial-interval");
-const shakeInput = requireElement<HTMLInputElement>("initial-shake");
 
 const state = createInitialState();
 const visual = createVisualController({
@@ -29,7 +26,6 @@ const visual = createVisualController({
   dogImage,
   smokeLayer,
   dogValueLabel,
-  gameStateLabel,
 });
 
 let activePlayback: AudioPlayback | null = null;
@@ -38,15 +34,10 @@ let holdingAnimationFrame: number | null = null;
 let releaseZoomCancel: (() => void) | null = null;
 let loopToken = 0;
 
-visual.showIdle(state);
-
-debugPanel.addEventListener("pointerdown", stopDebugPropagation);
-debugPanel.addEventListener("pointerup", stopDebugPropagation);
-debugPanel.addEventListener("pointercancel", stopDebugPropagation);
-debugPanel.addEventListener("click", stopDebugPropagation);
+visual.showReady(state);
 
 holdSurface.addEventListener("pointerdown", (event) => {
-  if (state.gameState !== "idle") {
+  if (state.gameState !== "ready") {
     return;
   }
 
@@ -75,19 +66,11 @@ function requireElement<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
-function stopDebugPropagation(event: Event): void {
-  event.stopPropagation();
-}
-
 async function startHolding(): Promise<void> {
   clearRuntimeEffects();
-  readDebugInputs();
 
   loopToken += 1;
-  state.gameState = "holding";
-  state.isHolding = true;
-  state.currentStep = 0;
-  syncPitchState(state);
+  beginHoldingState(state);
   visual.showHolding(state, 0, 0);
   startHoldingAnimation();
 
@@ -96,11 +79,11 @@ async function startHolding(): Promise<void> {
 
 async function runHoldingLoop(token: number): Promise<void> {
   while (token === loopToken && state.gameState === "holding") {
-    for (let index = 0; index < 2; index += 1) {
+    for (let index = 0; index < DOG_GROUP_CLIP_COUNT; index += 1) {
       if (token !== loopToken || state.gameState !== "holding") {
         return;
       }
-      await playTrackedClip(ASSET_PATHS.dog, state.currentPitchRatio);
+      await playTrackedClip(ASSET_PATHS.dog, dogClipPlaybackRateForStep(state.currentStep));
     }
 
     if (token !== loopToken || state.gameState !== "holding") {
@@ -145,7 +128,7 @@ async function releaseHolding(): Promise<void> {
 
 async function waitForDogBark(): Promise<void> {
   state.gameState = "waitingDogBark";
-  visual.showIdle(state);
+  visual.showReady(state);
   visual.setStatusText(state);
   await wait(1000);
 
@@ -158,7 +141,7 @@ async function waitForDogBark(): Promise<void> {
 
 async function playDogBark(): Promise<void> {
   state.gameState = "dogBarking";
-  visual.showIdle(state);
+  visual.showReady(state);
   visual.setStatusText(state);
 
   const playback = startPlayback(ASSET_PATHS.bark, 1);
@@ -169,7 +152,7 @@ async function playDogBark(): Promise<void> {
   clearTimeouts();
   activePlayback = null;
   resetState(state);
-  visual.showIdle(state);
+  visual.showReady(state);
 }
 
 async function playTrackedClip(src: string, playbackRate: number): Promise<void> {
@@ -271,16 +254,4 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     addTimeout(resolve, ms);
   });
-}
-
-function readDebugInputs(): void {
-  const intervalMs = Number.parseInt(intervalInput.value, 10);
-  const shakeAmplitude = Number.parseFloat(shakeInput.value);
-
-  state.initialIntervalMs = Number.isFinite(intervalMs) ? intervalMs : 500;
-  state.initialShakeAmplitude = Number.isFinite(shakeAmplitude) ? shakeAmplitude : 2;
-  intervalInput.value = String(state.initialIntervalMs);
-  shakeInput.value = String(state.initialShakeAmplitude);
-  state.currentPitchRatio = pitchRatioForStep(state.currentStep);
-  state.dogValue = stepToDogValue(state.currentStep);
 }

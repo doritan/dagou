@@ -8,8 +8,7 @@
   <body>
     <main id="app" class="app-shell">
       <section class="status-bar" aria-live="polite">
-        <span id="dog-value">大狗值：0%</span>
-        <span id="game-state">idle</span>
+        <span id="dog-value" class="dog-value">大狗值：0%</span>
       </section>
 
       <section id="hold-surface" class="hold-surface" aria-label="按住开始大狗互动">
@@ -18,19 +17,16 @@
           <span></span>
           <span></span>
           <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
         </div>
-        <img id="dog-image" class="dog-image" src="./大狗.jpg" alt="大狗" draggable="false" />
-      </section>
-
-      <section id="debug-panel" class="debug-panel" aria-label="调试设置">
-        <label>
-          <span>Initial interval ms</span>
-          <input id="initial-interval" type="number" min="20" max="3000" step="10" value="500" />
-        </label>
-        <label>
-          <span>Initial shake amplitude px</span>
-          <input id="initial-shake" type="number" min="0" max="40" step="1" value="2" />
-        </label>
+        <div class="dog-frame">
+          <img id="dog-image" class="dog-image" src="./大狗.jpg" alt="大狗" draggable="false" />
+        </div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
