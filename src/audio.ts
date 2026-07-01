@@ -1,9 +1,15 @@
+import barkAudioUrl from "../狗叫.m4a?url";
+import dogImageUrl from "../大狗.jpg?url";
+import dogAudioUrl from "../大狗.m4a?url";
+import yellImageUrl from "../叫.jpg?url";
+import yellAudioUrl from "../叫.m4a?url";
+
 export const ASSET_PATHS = {
-  dog: "/assets/大狗.m4a",
-  yell: "/assets/叫.m4a",
-  bark: "/assets/狗叫.m4a",
-  dogImage: "/assets/大狗.jpg",
-  yellImage: "/assets/叫.jpg",
+  dog: dogAudioUrl,
+  yell: yellAudioUrl,
+  bark: barkAudioUrl,
+  dogImage: dogImageUrl,
+  yellImage: yellImageUrl,
 } as const;
 
 export interface AudioPlayback {

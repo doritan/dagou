@@ -137,3 +137,6 @@ dist
 
 # Superpowers brainstorming companion artifacts
 .superpowers/
+
+# Old public asset copies; root-level assets are bundled by Vite imports.
+public/assets/
