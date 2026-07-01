@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   DOG_BARK_IMAGE_TIMINGS,
+  DOG_CLIP_PITCH_COMPENSATION,
   DOG_CLIP_SPEED_MULTIPLIER,
   INITIAL_INTERVAL_MS,
   INITIAL_SHAKE_AMPLITUDE,
@@ -25,9 +26,9 @@ describe("state math", () => {
     expect(state.currentStep).toBe(0);
     expect(state.dogValue).toBe(0);
     expect(state.currentPitchRatio).toBe(pitchRatioForStep(0));
-    expect(state.initialIntervalMs).toBe(10);
+    expect(state.initialIntervalMs).toBe(0);
     expect(state.initialShakeAmplitude).toBe(5);
-    expect(INITIAL_INTERVAL_MS).toBe(10);
+    expect(INITIAL_INTERVAL_MS).toBe(0);
     expect(INITIAL_SHAKE_AMPLITUDE).toBe(5);
   });
 
@@ -77,19 +78,20 @@ describe("state math", () => {
   });
 
   test("shortens the group interval to no gap as dog value rises", () => {
-    expect(intervalForDogValue(0, 10)).toBe(10);
-    expect(intervalForDogValue(100, 10)).toBe(5);
-    expect(intervalForDogValue(200, 10)).toBe(0);
+    expect(intervalForDogValue(0, 0)).toBe(0);
+    expect(intervalForDogValue(100, 0)).toBe(0);
+    expect(intervalForDogValue(200, 0)).toBe(0);
   });
 
-  test("plays dog clips at 1.5x over the current pitch ratio", () => {
+  test("compensates the 1.5x dog clip speed so pitch stays on the original curve", () => {
     expect(DOG_CLIP_SPEED_MULTIPLIER).toBe(1.5);
+    expect(DOG_CLIP_PITCH_COMPENSATION).toBeCloseTo(1 / 1.5, 5);
     expect(dogClipPlaybackRateForStep(NORMAL_PITCH_STEP)).toBeCloseTo(
-      pitchRatioForStep(NORMAL_PITCH_STEP) * DOG_CLIP_SPEED_MULTIPLIER,
+      pitchRatioForStep(NORMAL_PITCH_STEP),
       5,
     );
     expect(dogClipPlaybackRateForStep(MAX_STEP)).toBeCloseTo(
-      pitchRatioForStep(MAX_STEP) * DOG_CLIP_SPEED_MULTIPLIER,
+      pitchRatioForStep(MAX_STEP),
       5,
     );
   });

@@ -20,13 +20,14 @@ export interface BarkImageTiming {
 
 export const MAX_STEP = 30;
 export const NORMAL_PITCH_STEP = 14;
-export const INITIAL_INTERVAL_MS = 10;
+export const INITIAL_INTERVAL_MS = 0;
 export const INITIAL_SHAKE_AMPLITUDE = 5;
 export const MIN_GROUP_INTERVAL_MS = 0;
 export const SEMITONES_PER_STEP = 0.869;
 export const PITCH_STEP_INCREMENT = 2;
 export const DOG_GROUP_CLIP_COUNT = 2;
 export const DOG_CLIP_SPEED_MULTIPLIER = 1.5;
+export const DOG_CLIP_PITCH_COMPENSATION = 1 / DOG_CLIP_SPEED_MULTIPLIER;
 
 export const DOG_BARK_IMAGE_TIMINGS: BarkImageTiming[] = [
   { startMs: 260, endMs: 510 },
@@ -54,7 +55,7 @@ export function pitchRatioForStep(step: number): number {
 }
 
 export function dogClipPlaybackRateForStep(step: number): number {
-  return pitchRatioForStep(step) * DOG_CLIP_SPEED_MULTIPLIER;
+  return pitchRatioForStep(step) * DOG_CLIP_SPEED_MULTIPLIER * DOG_CLIP_PITCH_COMPENSATION;
 }
 
 export function intervalForDogValue(dogValue: number, initialIntervalMs: number): number {
